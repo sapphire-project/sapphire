@@ -212,10 +212,6 @@ pub enum Expr {
     Break(Box<Expr>),
     Next(Box<Expr>),
     Raise(Box<Expr>),
-    MultiAssign {
-        names: Vec<String>,
-        values: Vec<Expr>,
-    },
     /// Anonymous `def(params) { body }` — a first-class lambda value.
     Lambda {
         params: Vec<String>,

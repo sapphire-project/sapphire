@@ -402,7 +402,6 @@ impl Compiler {
                 | Expr::Break(_)
                 | Expr::Next(_)
                 | Expr::Raise(_)
-                | Expr::MultiAssign { .. }
                 | Expr::Import { .. }
                 | Expr::TypeAlias { .. }
                 | Expr::Interface { .. }
@@ -478,53 +477,6 @@ impl Compiler {
                 }
             }
 
-            Expr::MultiAssign { names, values } => {
-                if names.len() != values.len() {
-                    return Err(self.error(format!(
-                        "expected {} value(s), got {}",
-                        names.len(),
-                        values.len()
-                    )));
-                }
-                // Resolve each name as an existing local/upvalue, or pre-allocate
-                // a new nil slot.  Using Ok(slot) for locals and Err(idx) for upvalues.
-                let mut targets: Vec<Result<usize, usize>> = Vec::with_capacity(names.len());
-                let depth = self.states.len() - 1;
-                for name in names {
-                    if let Some(slot) = self.resolve_local(depth, name) {
-                        targets.push(Ok(slot));
-                    } else if let Some(idx) = self.resolve_upvalue(depth, name) {
-                        targets.push(Err(idx));
-                    } else {
-                        // New variable: push nil as its stack slot, then register.
-                        let slot = self.state().locals.len();
-                        self.emit(OpCode::Nil);
-                        self.state_mut().locals.push(LocalInfo {
-                            name: name.clone(),
-                            captured: false,
-                        });
-                        targets.push(Ok(slot));
-                    }
-                }
-                // Evaluate all RHS before any assignment (enables `a, b = b, a`).
-                for val_expr in values {
-                    self.expr(val_expr)?;
-                }
-                // Assign top-of-stack first so RHS values go to the right variables.
-                for t in targets.into_iter().rev() {
-                    match t {
-                        Ok(slot) => {
-                            self.emit(OpCode::SetLocal(slot));
-                            self.emit(OpCode::Pop);
-                        }
-                        Err(idx) => {
-                            self.emit(OpCode::SetUpvalue(idx));
-                            self.emit(OpCode::Pop);
-                        }
-                    }
-                }
-            }
-
             Expr::Import { path } => {
                 let idx = self
                     .state_mut()
@@ -562,7 +514,7 @@ impl Compiler {
         match expr {
             Expr::Return(_) | Expr::Break(_) | Expr::Next(_) | Expr::Raise(_) => self.stmt(expr),
 
-            Expr::While { .. } | Expr::MultiAssign { .. } | Expr::Import { .. } => {
+            Expr::While { .. } | Expr::Import { .. } => {
                 self.stmt(expr)?;
                 self.emit(OpCode::Nil);
                 Ok(())
@@ -1269,11 +1221,6 @@ impl Compiler {
         match stmt {
             Expr::Assign { name, .. } => {
                 self.hoist_while_locals_maybe_declare(name);
-            }
-            Expr::MultiAssign { names, .. } => {
-                for name in names {
-                    self.hoist_while_locals_maybe_declare(name);
-                }
             }
             Expr::If {
                 then_branch,

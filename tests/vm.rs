@@ -156,18 +156,6 @@ fn multiple_variables() {
 }
 
 #[test]
-fn multi_assign_new_vars() {
-    assert_eq!(eval("a, b = 1, 2\na"), VmValue::Int(1));
-    assert_eq!(eval("a, b = 1, 2\nb"), VmValue::Int(2));
-}
-
-#[test]
-fn multi_assign_swap() {
-    assert_eq!(eval("a = 1\nb = 2\na, b = b, a\na"), VmValue::Int(2));
-    assert_eq!(eval("a = 1\nb = 2\na, b = b, a\nb"), VmValue::Int(1));
-}
-
-#[test]
 fn if_true_branch() {
     assert_eq!(eval("x = 0\nif true { x = 1 }\nx"), VmValue::Int(1));
 }
@@ -1234,16 +1222,6 @@ fn defp_inherited_callable_from_subclass() {
 class B < A {}
 B.new().run()"#;
     assert_eq!(eval(src), VmValue::Int(99));
-}
-
-// ---- Multi-assign three ----
-
-#[test]
-fn multi_assign_three() {
-    let src = "x, y, z = 10, 20, 30\ny";
-    assert_eq!(eval(src), VmValue::Int(20));
-    let src2 = "x, y, z = 10, 20, 30\nz";
-    assert_eq!(eval(src2), VmValue::Int(30));
 }
 
 // ---- Type annotations ----

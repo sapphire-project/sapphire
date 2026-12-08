@@ -4,6 +4,17 @@
 
 **Language**
 
+- Remove multiple assignment.
+
+```ruby
+# Before
+a, b = 1, 2
+
+# After
+a = 1
+b = 2
+```
+
 - Return type annotations now use `->` instead of `:`. Both were allowed in the past.
 
 ```ruby
