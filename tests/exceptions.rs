@@ -55,7 +55,7 @@ x"#;
 
 #[test]
 fn method_suffix_rescue() {
-    let src = r#"def risky(x: Int): Int {
+    let src = r#"def risky(x: Int) -> Int {
   if x < 0 { raise "bad" }
   x * 2
 } rescue e {
