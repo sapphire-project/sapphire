@@ -421,10 +421,14 @@ impl Vm {
     /// Push default values for optional parameters not supplied by the caller.
     /// Call this after validating arity bounds and before check_param_types.
     fn push_param_defaults(&mut self, function: &Function, provided: usize) {
-        for i in provided..function.arity {
-            if let Some(val) = &function.param_defaults[i] {
-                self.stack.push(value_to_vm_value(val));
-            }
+        for default in function
+            .param_defaults
+            .iter()
+            .take(function.arity)
+            .skip(provided)
+            .flatten()
+        {
+            self.stack.push(value_to_vm_value(default));
         }
     }
 

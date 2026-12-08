@@ -89,10 +89,10 @@ impl Parser {
     }
 
     fn parse_return_type(&mut self) -> Result<Option<TypeExpr>, SapphireError> {
-        if !self.check(&TokenKind::Arrow) && !self.check(&TokenKind::Colon) {
+        if !self.check(&TokenKind::Arrow) {
             return Ok(None);
         }
-        self.advance(); // consume '->' or ':'
+        self.advance(); // consume '->'
         Ok(Some(self.parse_type_expr()?))
     }
 

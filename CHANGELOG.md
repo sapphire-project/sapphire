@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.10.0 - unreleased
+
+**Language**
+
+- Return type annotations now use `->` instead of `:`. Both were allowed in the past.
+
+```ruby
+# Before
+def double(n: Int) : Int { n * 2 }
+
+# After
+def double(n: Int) -> Int { n * 2 }
+```
+
 ## v0.9.0
 
 **Language**
