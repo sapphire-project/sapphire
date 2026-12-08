@@ -464,13 +464,6 @@ impl Parser {
         if self.check(&TokenKind::While) {
             return self.while_statement();
         }
-        // Multi-assignment: ident, ident, ... = expr, expr, ...
-        if matches!(self.peek().kind, TokenKind::Identifier(_))
-            && self.current + 1 < self.tokens.len()
-            && self.tokens[self.current + 1].kind == TokenKind::Comma
-        {
-            return self.multi_assign();
-        }
         if self.check(&TokenKind::Raise) {
             self.advance();
             return Ok(Expr::Raise(Box::new(self.logical()?)));
@@ -1411,48 +1404,6 @@ impl Parser {
             condition: Box::new(condition),
             body,
         })
-    }
-
-    fn multi_assign(&mut self) -> Result<Expr, SapphireError> {
-        let mut names = Vec::new();
-        loop {
-            match self.peek().kind.clone() {
-                TokenKind::Identifier(n) => {
-                    self.advance();
-                    names.push(n);
-                }
-                _ => {
-                    return Err(SapphireError::ParseError {
-                        message: "expected identifier in multiple assignment".into(),
-                        line: self.peek().line,
-                        column: self.peek().column,
-                    });
-                }
-            }
-            if self.check(&TokenKind::Comma) {
-                self.advance();
-            } else {
-                break;
-            }
-        }
-        if !self.check(&TokenKind::Eq) {
-            return Err(SapphireError::ParseError {
-                message: "expected '=' in multiple assignment".into(),
-                line: self.peek().line,
-                column: self.peek().column,
-            });
-        }
-        self.advance(); // consume '='
-        let mut values = Vec::new();
-        loop {
-            values.push(self.logical()?);
-            if self.check(&TokenKind::Comma) {
-                self.advance();
-            } else {
-                break;
-            }
-        }
-        Ok(Expr::MultiAssign { names, values })
     }
 
     fn try_expr(&mut self) -> Result<Expr, SapphireError> {
