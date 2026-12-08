@@ -14,6 +14,24 @@ def double(n: Int) : Int { n * 2 }
 def double(n: Int) -> Int { n * 2 }
 ```
 
+- Instance variables now use explicit `self.field` access:
+
+```ruby
+# Before
+class Counter {
+  def inc { @count = (@count || 0) + 1 }
+  def value { @count || 0 }
+}
+
+# After
+class Counter {
+  attr count: Int = 0
+
+  def inc { self.count = self.count + 1 }
+  def value { self.count }
+}
+```
+
 ## v0.9.0
 
 **Language**

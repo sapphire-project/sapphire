@@ -74,9 +74,8 @@ pub enum TokenKind {
     Question,
 
     Match,
-    FatArrow,      // =>
-    Underscore,    // _
-    AtVar(String), // @ident
+    FatArrow,   // =>
+    Underscore, // _
 
     Newline,
     Eof,
