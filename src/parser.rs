@@ -374,7 +374,7 @@ impl Parser {
         Ok(stmt)
     }
 
-    fn statement_without_inline_rescue(&mut self) -> Result<Expr, SapphireError> {
+    fn statement_without_exception_suffix(&mut self) -> Result<Expr, SapphireError> {
         let mut stmt = self.statement_inner()?;
 
         if self.check(&TokenKind::If) {
@@ -1429,7 +1429,7 @@ impl Parser {
                         column: token.column,
                     });
                 }
-                _ => body.push(self.statement_without_inline_rescue()?),
+                _ => body.push(self.statement_without_exception_suffix()?),
             }
         }
         self.advance(); // consume '}'
