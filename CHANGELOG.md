@@ -43,6 +43,24 @@ class Counter {
 }
 ```
 
+- Remove unbraced `rescue`, `else`, and `ensure` clauses inside function and method bodies. Put a whole-body handler after the closing brace, or use an explicit `try` block.
+
+```ruby
+# Before
+def safe_divide(a, b) {
+  a / b
+rescue e
+  0
+}
+
+# After
+def safe_divide(a, b) {
+  a / b
+} rescue e {
+  0
+}
+```
+
 ## v0.9.0
 
 **Language**
