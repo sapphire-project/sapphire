@@ -1113,7 +1113,7 @@ impl Parser {
             self.advance(); // consume ')'
         }
         let return_type = self.parse_return_type()?;
-        let body = self.block_with_rescue()?;
+        let body = self.method_body()?;
         Ok(Expr::Function {
             name,
             type_params,
@@ -1221,7 +1221,7 @@ impl Parser {
             self.advance(); // consume ')'
         }
         let return_type = self.parse_return_type()?;
-        let body = self.block_with_rescue()?;
+        let body = self.method_body()?;
         Ok(MethodDef {
             name,
             type_params,
@@ -1296,7 +1296,7 @@ impl Parser {
         }
         let return_type = self.parse_return_type()?;
         if self.check(&TokenKind::LeftBrace) {
-            let body = self.block_with_rescue()?;
+            let body = self.method_body()?;
             Ok(MethodDef {
                 name,
                 type_params,
@@ -1424,9 +1424,7 @@ impl Parser {
         }
     }
 
-    // Like block(), but wraps the body in Expr::Begin if a rescue clause is present.
-    // Used by function and method definitions.
-    fn block_with_rescue(&mut self) -> Result<Vec<Expr>, SapphireError> {
+    fn method_body(&mut self) -> Result<Vec<Expr>, SapphireError> {
         if !self.check(&TokenKind::LeftBrace) {
             return Err(SapphireError::ParseError {
                 message: "expected '{'".into(),
@@ -1438,42 +1436,29 @@ impl Parser {
         let mut body = Vec::new();
         loop {
             self.skip_terminators();
-            if self.check(&TokenKind::Rescue)
-                || self.check(&TokenKind::Else)
-                || self.check(&TokenKind::Ensure)
-                || self.check(&TokenKind::RightBrace)
-                || self.is_at_end()
-            {
-                break;
+            let token = self.peek();
+
+            match token.kind {
+                TokenKind::RightBrace => break,
+                TokenKind::Eof => {
+                    return Err(SapphireError::ParseError {
+                        message: "expected '}'".into(),
+                        line: token.line,
+                        column: token.column,
+                    });
+                }
+                _ => body.push(self.statement_without_inline_rescue()?),
             }
-            body.push(self.statement_without_inline_rescue()?);
         }
-        if self.check(&TokenKind::Rescue)
-            || self.check(&TokenKind::Else)
-            || self.check(&TokenKind::Ensure)
-        {
-            Err(SapphireError::ParseError {
-                message: "use 'try { ... }' to rescue function/method bodies".into(),
-                line: self.peek().line,
-                column: self.peek().column,
-            })
+        self.advance(); // consume '}'
+
+        if matches!(
+            self.peek().kind,
+            TokenKind::Rescue | TokenKind::Else | TokenKind::Ensure
+        ) {
+            Ok(vec![self.wrap_exception_suffix(body)?])
         } else {
-            if !self.check(&TokenKind::RightBrace) {
-                return Err(SapphireError::ParseError {
-                    message: "expected '}'".into(),
-                    line: self.peek().line,
-                    column: self.peek().column,
-                });
-            }
-            self.advance(); // consume '}'
-            if self.check(&TokenKind::Rescue)
-                || self.check(&TokenKind::Else)
-                || self.check(&TokenKind::Ensure)
-            {
-                Ok(vec![self.wrap_exception_suffix(body)?])
-            } else {
-                Ok(body)
-            }
+            Ok(body)
         }
     }
 
