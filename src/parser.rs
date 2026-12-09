@@ -1452,21 +1452,11 @@ impl Parser {
             || self.check(&TokenKind::Else)
             || self.check(&TokenKind::Ensure)
         {
-            let parts = self.parse_unbraced_exception_clauses(&TokenKind::RightBrace)?;
-            if !self.check(&TokenKind::RightBrace) {
-                return Err(SapphireError::ParseError {
-                    message: "expected '}'".into(),
-                    line: self.peek().line,
-                    column: self.peek().column,
-                });
-            }
-            self.advance(); // consume '}'
-            Ok(vec![Expr::Begin {
-                body,
-                rescue_clauses: parts.rescue_clauses,
-                else_body: parts.else_body,
-                ensure_body: parts.ensure_body,
-            }])
+            Err(SapphireError::ParseError {
+                message: "use 'try { ... }' to rescue function/method bodies".into(),
+                line: self.peek().line,
+                column: self.peek().column,
+            })
         } else {
             if !self.check(&TokenKind::RightBrace) {
                 return Err(SapphireError::ParseError {
@@ -1517,67 +1507,6 @@ impl Parser {
         let ensure_body = if self.check(&TokenKind::Ensure) {
             self.advance();
             self.block()?
-        } else {
-            Vec::new()
-        };
-        Ok(ExceptionParts {
-            rescue_clauses,
-            else_body,
-            ensure_body,
-        })
-    }
-
-    fn parse_unbraced_exception_clauses(
-        &mut self,
-        end: &TokenKind,
-    ) -> Result<ExceptionParts, SapphireError> {
-        let mut rescue_clauses = Vec::new();
-        while self.check(&TokenKind::Rescue) {
-            let (var, type_ann) = self.parse_rescue_header()?;
-            let mut body = Vec::new();
-            loop {
-                self.skip_terminators();
-                if self.check(&TokenKind::Rescue)
-                    || self.check(&TokenKind::Else)
-                    || self.check(&TokenKind::Ensure)
-                    || self.check(end)
-                    || self.is_at_end()
-                {
-                    break;
-                }
-                body.push(self.statement_without_inline_rescue()?);
-            }
-            rescue_clauses.push(RescueClause {
-                var,
-                type_ann,
-                body,
-            });
-        }
-        let else_body = if self.check(&TokenKind::Else) {
-            self.advance();
-            let mut body = Vec::new();
-            loop {
-                self.skip_terminators();
-                if self.check(&TokenKind::Ensure) || self.check(end) || self.is_at_end() {
-                    break;
-                }
-                body.push(self.statement_without_inline_rescue()?);
-            }
-            body
-        } else {
-            Vec::new()
-        };
-        let ensure_body = if self.check(&TokenKind::Ensure) {
-            self.advance();
-            let mut body = Vec::new();
-            loop {
-                self.skip_terminators();
-                if self.check(end) || self.is_at_end() {
-                    break;
-                }
-                body.push(self.statement_without_inline_rescue()?);
-            }
-            body
         } else {
             Vec::new()
         };

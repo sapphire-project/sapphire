@@ -36,14 +36,3 @@ try {
 } rescue e {
   puts("bad input: #{e}")
 }
-
-# Inline rescue inside a function body
-def safe_divide(a: Int, b: Int) -> Int {
-  a / b
-rescue e
-  puts("cannot divide by zero, returning 0")
-  0
-}
-
-puts(safe_divide(10, 2))
-puts(safe_divide(10, 0))

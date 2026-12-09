@@ -107,60 +107,6 @@ fn if_while_suffix_rescue_parse_error() {
 }
 
 #[test]
-fn inline_rescue_in_function() {
-    let src = r#"def risky(x) {
-  if x < 0 { raise "bad" }
-  x * 2
-rescue e
-  0
-}
-risky(5)"#;
-    assert_eq!(eval(src), VmValue::Int(10));
-    let src2 = r#"def risky(x) {
-  if x < 0 { raise "bad" }
-  x * 2
-rescue e
-  0
-}
-risky(-1)"#;
-    assert_eq!(eval(src2), VmValue::Int(0));
-}
-
-#[test]
-fn inline_rescue_binds_error() {
-    let src = r#"def boom() {
-  raise "oops"
-  1
-rescue e
-  e
-}
-boom()"#;
-    assert_eq!(eval(src), VmValue::Str("oops".into()));
-}
-
-#[test]
-fn inline_rescue_in_method() {
-    let src = r#"class Safe {
-  def try_div(x) {
-    10 / x
-  rescue e
-    -1
-  }
-}
-Safe.new().try_div(2)"#;
-    assert_eq!(eval(src), VmValue::Int(5));
-    let src2 = r#"class Safe {
-  def try_div(x) {
-    10 / x
-  rescue e
-    -1
-  }
-}
-Safe.new().try_div(0)"#;
-    assert_eq!(eval(src2), VmValue::Int(-1));
-}
-
-#[test]
 fn raise_instance() {
     let src = r#"class Err { attr msg }
 result = try {
