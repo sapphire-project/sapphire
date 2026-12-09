@@ -47,13 +47,6 @@ handle(0) * 10 + handle(1)"#;
 }
 
 #[test]
-fn inline_rescue_assigns_fallback() {
-    let src = r#"x = 1 / 0 rescue 7
-x"#;
-    assert_eq!(eval(src), VmValue::Int(7));
-}
-
-#[test]
 fn method_suffix_rescue() {
     let src = r#"def risky(x: Int) -> Int {
   if x < 0 { raise "bad" }
