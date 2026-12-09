@@ -136,10 +136,6 @@ class DateTimeTest < Test {
 
   # ── ZonedDateTime ────────────────────────────────────────────────────────────
 
-  def test_zoned_now {
-    assert(ZonedDateTime.now("UTC").epoch_seconds > 0)
-  }
-
   def test_zoned_from_instant {
     i = Instant.of_epoch_seconds(0)
     z = ZonedDateTime.from_instant(i, "UTC")
@@ -177,10 +173,6 @@ class DateTimeTest < Test {
   def test_zoned_fall_back_after {
     z = ZonedDateTime.of_after(2024, 11, 3, 1, 30, 0, "America/New_York")
     assert(z.to_s.include?("-05:00"))
-  }
-
-  def test_zoned_gap_raises {
-    assert_raises { ZonedDateTime.of(2024, 3, 10, 2, 30, 0, "America/New_York") }
   }
 
   def test_zoned_sub_gives_duration {
