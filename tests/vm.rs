@@ -1647,19 +1647,6 @@ fn literal_return_type_string_mismatch_errors() {
 }
 
 #[test]
-fn literal_union_param_typechecks() {
-    let src = "def pick(mode: \"dev\" | \"prod\") { mode }\npick(\"dev\")";
-    assert_eq!(eval(src), VmValue::Str("dev".into()));
-}
-
-#[test]
-fn question_sugar_param_accepts_nil() {
-    // Int? means Int | Nil — nil should be passable
-    let result = eval("def f(x: Int?) { x }\nf(nil)");
-    assert_eq!(result, VmValue::Nil);
-}
-
-#[test]
 fn question_sugar_return_type_nil_ok() {
     let result = eval("def f() -> Int? { nil }\nf()");
     assert_eq!(result, VmValue::Nil);

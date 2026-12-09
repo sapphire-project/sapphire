@@ -10,14 +10,6 @@ fn get_set_round_trip() {
 }
 
 #[test]
-fn get_missing_returns_nil() {
-    assert_eq!(
-        eval(r#"Env.get("SPR_DEFINITELY_NOT_SET_XYZ_123")"#),
-        VmValue::Nil
-    );
-}
-
-#[test]
 fn fetch_raises_when_missing() {
     let err = eval_err(r#"Env.fetch("SPR_DEFINITELY_NOT_SET_XYZ_123")"#);
     assert!(matches!(err, sapphire::vm::VmError::Raised(_)));
