@@ -61,6 +61,20 @@ def safe_divide(a, b) {
 }
 ```
 
+- Remove infix `rescue` expressions. Use `try` with a braced `rescue` clause to provide a fallback value.
+
+```ruby
+# Before
+count = 10 / divisor rescue 0
+
+# After
+count = try {
+  10 / divisor
+} rescue {
+  0
+}
+```
+
 ## v0.9.0
 
 **Language**
