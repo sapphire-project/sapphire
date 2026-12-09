@@ -37,7 +37,6 @@ pub struct Parser {
     tokens: Vec<Token>,
     current: usize,
     allow_trailing_block: bool,
-    allow_inline_rescue: bool,
 }
 
 struct ExceptionParts {
@@ -52,7 +51,6 @@ impl Parser {
             tokens,
             current: 0,
             allow_trailing_block: true,
-            allow_inline_rescue: true,
         }
     }
 
@@ -310,21 +308,6 @@ impl Parser {
         !self.is_at_end() && &self.peek().kind == kind
     }
 
-    fn rescue_starts_braced_clause(&self) -> bool {
-        let mut i = self.current + 1;
-        while let Some(Token {
-            kind: TokenKind::Newline | TokenKind::Semicolon,
-            ..
-        }) = self.tokens.get(i)
-        {
-            i += 1;
-        }
-        matches!(
-            self.tokens.get(i).map(|t| &t.kind),
-            Some(TokenKind::LeftBrace)
-        )
-    }
-
     fn advance(&mut self) -> &Token {
         if !self.is_at_end() {
             self.current += 1;
@@ -392,10 +375,8 @@ impl Parser {
     }
 
     fn statement_without_inline_rescue(&mut self) -> Result<Expr, SapphireError> {
-        let previous = self.allow_inline_rescue;
-        self.allow_inline_rescue = false;
         let mut stmt = self.statement_inner()?;
-        self.allow_inline_rescue = previous;
+
         if self.check(&TokenKind::If) {
             self.advance();
             self.allow_trailing_block = false;
@@ -407,6 +388,7 @@ impl Parser {
                 else_branch: None,
             };
         }
+
         Ok(stmt)
     }
 
@@ -1566,23 +1548,6 @@ impl Parser {
                 left: Box::new(left),
                 op,
                 right: Box::new(right),
-            };
-        }
-        if self.allow_inline_rescue
-            && self.check(&TokenKind::Rescue)
-            && !self.rescue_starts_braced_clause()
-        {
-            self.advance();
-            let fallback = self.logical()?;
-            left = Expr::Begin {
-                body: vec![left],
-                rescue_clauses: vec![RescueClause {
-                    var: None,
-                    type_ann: None,
-                    body: vec![fallback],
-                }],
-                else_body: Vec::new(),
-                ensure_body: Vec::new(),
             };
         }
         Ok(left)
