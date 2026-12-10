@@ -1,8 +1,7 @@
 mod support;
 
-use sapphire::error::SapphireError;
 use sapphire::vm::{VmError, VmValue};
-use support::{eval, eval_err, parse_err};
+use support::{eval, eval_err};
 
 #[test]
 fn raise_unhandled() {
