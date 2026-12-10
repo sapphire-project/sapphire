@@ -76,30 +76,6 @@ i"#;
 }
 
 #[test]
-fn call_with_block_suffix_rescue() {
-    let src = r#"def with_block() {
-  yield()
-}
-with_block { raise "bad" } rescue { 7 }"#;
-    assert_eq!(eval(src), VmValue::Int(7));
-}
-
-#[test]
-fn if_while_suffix_rescue_parse_error() {
-    for src in [
-        r#"if true { 1 } rescue { 2 }"#,
-        r#"while false { 1 } rescue { 2 }"#,
-    ] {
-        let err = parse_err(src);
-        assert!(matches!(
-            err,
-            SapphireError::ParseError { ref message, .. }
-                if message == "use 'try { ... }' to rescue if/while bodies"
-        ));
-    }
-}
-
-#[test]
 fn raise_instance() {
     let src = r#"class Err { attr msg }
 result = try {

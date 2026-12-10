@@ -348,17 +348,8 @@ impl Parser {
     }
 
     fn statement(&mut self) -> Result<Expr, SapphireError> {
-        let mut stmt = self.statement_inner()?;
-        if self.check(&TokenKind::Rescue) || self.check(&TokenKind::Ensure) {
-            if matches!(stmt, Expr::If { .. } | Expr::While { .. }) {
-                return Err(SapphireError::ParseError {
-                    message: "use 'try { ... }' to rescue if/while bodies".into(),
-                    line: self.peek().line,
-                    column: self.peek().column,
-                });
-            }
-            stmt = self.wrap_exception_suffix(vec![stmt])?;
-        }
+        let stmt = self.statement_inner()?;
+
         // Trailing conditional: `expr if condition`
         if self.check(&TokenKind::If) {
             self.advance();
@@ -371,24 +362,6 @@ impl Parser {
                 else_branch: None,
             });
         }
-        Ok(stmt)
-    }
-
-    fn statement_without_exception_suffix(&mut self) -> Result<Expr, SapphireError> {
-        let mut stmt = self.statement_inner()?;
-
-        if self.check(&TokenKind::If) {
-            self.advance();
-            self.allow_trailing_block = false;
-            let condition = self.logical()?;
-            self.allow_trailing_block = true;
-            stmt = Expr::If {
-                condition: Box::new(condition),
-                then_branch: vec![stmt],
-                else_branch: None,
-            };
-        }
-
         Ok(stmt)
     }
 
@@ -1429,7 +1402,7 @@ impl Parser {
                         column: token.column,
                     });
                 }
-                _ => body.push(self.statement_without_exception_suffix()?),
+                _ => body.push(self.statement()?),
             }
         }
         self.advance(); // consume '}'
