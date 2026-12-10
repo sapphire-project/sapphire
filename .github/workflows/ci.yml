@@ -55,7 +55,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build
-      - name: Interpreter
-        run: examples/run_all.sh --interpreter
+      - name: Run
+        run: examples/run_all.sh --run
       - name: Typechecker
         run: examples/run_all.sh --typecheck

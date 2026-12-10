@@ -25,7 +25,7 @@ run_check "cargo fmt" "cargo fmt --check"
 run_check "cargo test" "cargo test"
 run_check "cargo clippy" "cargo clippy -- -D warnings"
 run_check "sapphire test" "target/debug/sapphire-lang test stdlib/tests"
-run_check "examples" "examples/run_all.sh --interpreter && examples/run_all.sh --typecheck"
+run_check "examples" "examples/run_all.sh --run && examples/run_all.sh --typecheck"
 
 echo
 echo "All checks passed!"
