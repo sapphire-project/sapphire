@@ -75,6 +75,20 @@ count = try {
 }
 ```
 
+- Remove statement-level `rescue` and `ensure` suffixes, including on calls with or without a trailing block. Use `try` around the whole call.
+
+```ruby
+# Before
+run_job { raise "bad" } rescue { 7 }
+
+# After
+try {
+  run_job { raise "bad" }
+} rescue {
+  7
+}
+```
+
 ## v0.9.0
 
 **Language**
