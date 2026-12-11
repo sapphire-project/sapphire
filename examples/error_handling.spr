@@ -36,3 +36,22 @@ try {
 } rescue e {
   puts("bad input: #{e}")
 }
+
+# ensure runs whether parsing succeeds or raises.
+def show_age(input: String) {
+  try {
+    puts(parse_age(input))
+  } rescue e {
+    puts("bad input: #{e}")
+  } ensure {
+    puts("finished checking #{input}")
+  }
+}
+
+show_age("25")
+# 25
+# finished checking 25
+
+show_age("0")
+# bad input: age must be positive
+# finished checking 0
