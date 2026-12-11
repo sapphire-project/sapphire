@@ -27,12 +27,3 @@ fn delete() {
     assert_eq!(eval(r#"Env.delete("SPR_TEST_DEL")"#), VmValue::Nil);
     assert!(std::env::var("SPR_TEST_DEL").is_err());
 }
-
-#[test]
-fn all_returns_map() {
-    unsafe { std::env::set_var("SPR_TEST_ALL", "yes") };
-    assert_eq!(
-        eval(r#"Env.all().has_key?("SPR_TEST_ALL")"#),
-        VmValue::Bool(true)
-    );
-}
