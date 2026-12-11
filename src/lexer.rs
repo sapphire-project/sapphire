@@ -40,7 +40,6 @@ impl Lexer {
             TokenKind::Identifier(_)
                 | TokenKind::Number(_)
                 | TokenKind::Float(_)
-                | TokenKind::End
                 | TokenKind::StringLit(_)
                 | TokenKind::StringInterp(_)
                 | TokenKind::True
@@ -516,7 +515,6 @@ impl Lexer {
             "try" => TokenKind::Try,
             "rescue" => TokenKind::Rescue,
             "ensure" => TokenKind::Ensure,
-            "end" => TokenKind::End,
             "import" => TokenKind::Import,
             "type" => TokenKind::Type,
             "abstract" => TokenKind::Abstract,

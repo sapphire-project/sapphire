@@ -66,7 +66,6 @@ pub enum TokenKind {
     Try,
     Rescue,
     Ensure,
-    End,
     Import,
     Type,
     Abstract,
