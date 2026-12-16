@@ -62,9 +62,9 @@ doubled = numbers.map    { |n| n * 2 }
 evens   = numbers.select { |n| n % 2 == 0 }
 total   = numbers.reduce(0) { |acc, n| acc + n }
 
-puts(doubled) #=> [6, 2, 8, 2, 10, 18]
-puts(evens)   #=> [4]
-puts(total)   #=> 23
+puts(doubled.to_s) #=> [6, 2, 8, 2, 10, 18]
+puts(evens.to_s)   #=> [4]
+puts(total.to_s)   #=> 23
 ```
 
 The same block syntax works for your own methods — `yield` calls the block passed to the current function.
