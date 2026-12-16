@@ -105,7 +105,7 @@ pub fn map_merge(
             new_map.extend(
                 heap.get_map(other_r)
                     .iter()
-                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .map(|(k, v)| (k.clone(), v.clone())),
             );
 
             Ok(VmValue::Map(heap.alloc(HeapObject::Map(new_map))))
