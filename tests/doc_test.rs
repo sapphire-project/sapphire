@@ -122,3 +122,32 @@ fn test_doc_generation_excludes_test_classes() {
     assert!(doc.classes[0].nested.is_empty());
     assert_eq!(doc.classes[1].name, "OtherTestNamedClass");
 }
+
+#[test]
+fn test_doc_generation_with_nested_classes() {
+    let src = r#"
+      class Outer {
+        class Inner {
+          def inner_method() {}
+        }
+
+        def outer_method() {}
+      }
+    "#;
+
+    let exprs = parse_stmts(src);
+    let doc = extract_file_doc(&exprs);
+
+    assert_eq!(doc.classes.len(), 1);
+    assert_eq!(doc.classes[0].name, "Outer");
+    assert_eq!(doc.classes[0].methods.len(), 1);
+    assert_eq!(doc.classes[0].methods[0].name, "outer_method");
+
+    assert_eq!(doc.classes[0].nested.len(), 1);
+    assert_eq!(doc.classes[0].nested[0].name, "Inner");
+    assert_eq!(doc.classes[0].nested[0].methods.len(), 1);
+    assert_eq!(
+        doc.classes[0].nested[0].methods[0].name,
+        "inner_method"
+    );
+}

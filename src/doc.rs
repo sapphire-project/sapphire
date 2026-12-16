@@ -99,31 +99,9 @@ pub fn extract_file_doc(exprs: &[Expr]) -> FileDoc {
                     return_type: return_type.as_ref().map(format_type_expr),
                 });
             }
-            Expr::Class {
-                name,
-                type_params,
-                superclass,
-                is_abstract,
-                is_module,
-                includes,
-                fields,
-                methods,
-                nested,
-                constants,
-            } => {
-                if !is_test_class(superclass.as_deref()) {
-                    classes.push(extract_class(
-                        name.clone(),
-                        type_params.clone(),
-                        superclass.as_deref(),
-                        *is_abstract,
-                        *is_module,
-                        includes.clone(),
-                        fields,
-                        methods,
-                        nested,
-                        constants,
-                    ));
+            Expr::Class { .. } => {
+                if let Some(class_doc) = extract_class(expr) {
+                    classes.push(class_doc);
                 }
             }
             Expr::Interface {
@@ -155,68 +133,54 @@ pub fn extract_file_doc(exprs: &[Expr]) -> FileDoc {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn extract_class(
-    name: String,
-    type_params: Vec<String>,
-    superclass: Option<&Expr>,
-    is_abstract: bool,
-    is_module: bool,
-    includes: Vec<String>,
-    fields: &[FieldDef],
-    methods: &[MethodDef],
-    nested: &[Expr],
-    constants: &[(String, Box<Expr>)],
-) -> ClassDoc {
-    let superclass_str = superclass.map(format_expr);
-    let mut nested_classes = Vec::new();
-    for n in nested {
-        if let Expr::Class {
-            name: n_name,
-            type_params: n_type_params,
-            superclass: n_superclass,
-            is_abstract: n_is_abstract,
-            is_module: n_is_module,
-            includes: n_includes,
-            fields: n_fields,
-            methods: n_methods,
-            nested: n_nested,
-            constants: n_constants,
-        } = n
-            && !is_test_class(n_superclass.as_deref())
-        {
-            nested_classes.push(extract_class(
-                n_name.clone(),
-                n_type_params.clone(),
-                n_superclass.as_deref(),
-                *n_is_abstract,
-                *n_is_module,
-                n_includes.clone(),
-                n_fields,
-                n_methods,
-                n_nested,
-                n_constants,
-            ));
-        }
-    }
-
-    ClassDoc {
+fn extract_class(expr: &Expr) -> Option<ClassDoc> {
+    if let Expr::Class {
         name,
         type_params,
-        superclass: superclass_str,
+        superclass,
         is_abstract,
         is_module,
         includes,
-        fields: fields.iter().map(extract_field).collect(),
-        methods: methods.iter().map(extract_method).collect(),
-        nested: nested_classes,
-        constants: constants
-            .iter()
-            .map(|(cname, cexpr)| ConstantDoc {
-                name: cname.clone(),
-                value: format_expr(cexpr),
-            })
-            .collect(),
+        fields,
+        methods,
+        nested,
+        constants,
+    } = expr
+    {
+        if is_test_class(superclass.as_deref()) {
+            return None;
+        }
+
+        let superclass_str = superclass.as_deref().map(format_expr);
+        let mut nested_classes = Vec::new();
+        for n in nested {
+            if let Expr::Class { .. } = n {
+                nested_classes.push(extract_class(n));
+            }
+        }
+
+        let classdoc = ClassDoc {
+            name: name.clone(),
+            type_params: type_params.clone(),
+            superclass: superclass_str,
+            is_abstract: *is_abstract,
+            is_module: *is_module,
+            includes: includes.clone(),
+            fields: fields.iter().map(extract_field).collect(),
+            methods: methods.iter().map(extract_method).collect(),
+            nested: nested_classes.into_iter().flatten().collect(),
+            constants: constants
+                .iter()
+                .map(|(cname, cexpr)| ConstantDoc {
+                    name: cname.clone(),
+                    value: format_expr(cexpr),
+                })
+                .collect(),
+        };
+
+        Some(classdoc)
+    } else {
+        None
     }
 }
 
