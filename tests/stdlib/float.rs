@@ -30,6 +30,10 @@ fn to_s() {
     assert_eq!(eval("3.14.to_s()"), VmValue::Str("3.14".into()));
     assert_eq!(eval("1.0.to_s()"), VmValue::Str("1.0".into()));
     assert_eq!(eval("(-3.0).to_s()"), VmValue::Str("-3.0".into()));
+    assert_eq!(
+        eval("10000000000000000000.0.to_s()"),
+        VmValue::Str("10000000000000000000.0".into())
+    );
 }
 
 #[test]

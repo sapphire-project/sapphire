@@ -86,7 +86,7 @@ pub fn float_to_s(
 ) -> Result<VmValue, VmError> {
     let n = float_n(recv);
     Ok(VmValue::Str(if n.fract() == 0.0 {
-        format!("{}.0", n as i64)
+        format!("{}.0", n)
     } else {
         format!("{}", n)
     }))
