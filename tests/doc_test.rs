@@ -146,8 +146,5 @@ fn test_doc_generation_with_nested_classes() {
     assert_eq!(doc.classes[0].nested.len(), 1);
     assert_eq!(doc.classes[0].nested[0].name, "Inner");
     assert_eq!(doc.classes[0].nested[0].methods.len(), 1);
-    assert_eq!(
-        doc.classes[0].nested[0].methods[0].name,
-        "inner_method"
-    );
+    assert_eq!(doc.classes[0].nested[0].methods[0].name, "inner_method");
 }
