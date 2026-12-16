@@ -101,9 +101,13 @@ pub fn map_merge(
         VmValue::Map(other_r) => {
             let other_r = *other_r;
             let mut new_map = heap.get_map(r).clone();
-            for (k, v) in heap.get_map(other_r).iter() {
-                new_map.insert(k.clone(), v.clone());
-            }
+
+            new_map.extend(
+                heap.get_map(other_r)
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.clone()))
+            );
+
             Ok(VmValue::Map(heap.alloc(HeapObject::Map(new_map))))
         }
         _ => Err(VmError::TypeError {
