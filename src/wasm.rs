@@ -51,7 +51,7 @@ pub fn run_sapphire(source: &str) -> RunResult {
                 .into_iter()
                 .map(|e| e.to_string())
                 .collect::<Vec<_>>()
-                .join("\n")
+                .join("\n"),
         );
     }
     let func = match compiler::compile(&stmts) {
