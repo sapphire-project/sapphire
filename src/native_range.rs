@@ -45,26 +45,6 @@ pub fn range_last(
     Ok(VmValue::Int(to - 1))
 }
 
-pub fn range_max(
-    _heap: &mut GcHeap<HeapObject>,
-    recv: &VmValue,
-    _args: &[VmValue],
-    _line: u32,
-) -> Result<VmValue, VmError> {
-    let (_from, to) = range_recv(recv);
-    Ok(VmValue::Int(to - 1))
-}
-
-pub fn range_min(
-    _heap: &mut GcHeap<HeapObject>,
-    recv: &VmValue,
-    _args: &[VmValue],
-    _line: u32,
-) -> Result<VmValue, VmError> {
-    let (from, _to) = range_recv(recv);
-    Ok(VmValue::Int(from))
-}
-
 pub fn range_size(
     _heap: &mut GcHeap<HeapObject>,
     recv: &VmValue,
@@ -99,8 +79,6 @@ pub fn register_methods(heap: &mut GcHeap<HeapObject>, class_ref: GcRef) {
     define_native_method(heap, class_ref, "first", 0, range_first);
     define_native_method(heap, class_ref, "include?", 1, range_include_q);
     define_native_method(heap, class_ref, "last", 0, range_last);
-    define_native_method(heap, class_ref, "max", 0, range_max);
-    define_native_method(heap, class_ref, "min", 0, range_min);
     define_native_method(heap, class_ref, "size", 0, range_size);
     define_native_method(heap, class_ref, "to_a", 0, range_to_a);
     define_native_method(heap, class_ref, "to_s", 0, range_to_s);
