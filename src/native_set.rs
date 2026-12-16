@@ -73,7 +73,7 @@ pub fn set_disjoint(
     let r = set_r(recv);
     match &args[0] {
         VmValue::Set(other_r) => {
-            let other = heap.get_set(*other_r).clone();
+            let other = heap.get_set(*other_r);
             Ok(VmValue::Bool(
                 !heap.get_set(r).iter().any(|x| other.contains(x)),
             ))
@@ -148,7 +148,7 @@ pub fn set_subset(
     let r = set_r(recv);
     match &args[0] {
         VmValue::Set(other_r) => {
-            let other = heap.get_set(*other_r).clone();
+            let other = heap.get_set(*other_r);
             Ok(VmValue::Bool(
                 heap.get_set(r).iter().all(|x| other.contains(x)),
             ))
@@ -169,7 +169,7 @@ pub fn set_superset(
     let r = set_r(recv);
     match &args[0] {
         VmValue::Set(other_r) => {
-            let self_items = heap.get_set(r).clone();
+            let self_items = heap.get_set(r);
             Ok(VmValue::Bool(
                 heap.get_set(*other_r)
                     .iter()
