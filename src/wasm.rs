@@ -25,6 +25,15 @@ impl RunResult {
     }
 }
 
+impl RunResult {
+    fn from_error(message: String) -> RunResult {
+        RunResult {
+            output: String::new(),
+            error: Some(message),
+        }
+    }
+}
+
 #[wasm_bindgen]
 pub fn run_sapphire(source: &str) -> RunResult {
     console_error_panic_hook::set_once();
@@ -32,34 +41,22 @@ pub fn run_sapphire(source: &str) -> RunResult {
     let tokens = lexer::Lexer::new(source).scan_tokens();
     let stmts = match parser::Parser::new(tokens).parse() {
         Ok(s) => s,
-        Err(e) => {
-            return RunResult {
-                output: String::new(),
-                error: Some(e.to_string()),
-            };
-        }
+        Err(e) => return RunResult::from_error(e.to_string()),
     };
+
     let type_errors = typechecker::TypeChecker::check(&stmts);
     if !type_errors.is_empty() {
-        return RunResult {
-            output: String::new(),
-            error: Some(
-                type_errors
-                    .into_iter()
-                    .map(|e| e.to_string())
-                    .collect::<Vec<_>>()
-                    .join("\n"),
-            ),
-        };
+        return RunResult::from_error(
+            type_errors
+                .into_iter()
+                .map(|e| e.to_string())
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
     }
     let func = match compiler::compile(&stmts) {
         Ok(f) => f,
-        Err(e) => {
-            return RunResult {
-                output: String::new(),
-                error: Some(e.to_string()),
-            };
-        }
+        Err(e) => return RunResult::from_error(e.to_string()),
     };
 
     let mut machine = vm::Vm::new(func, PathBuf::new());
@@ -67,10 +64,7 @@ pub fn run_sapphire(source: &str) -> RunResult {
 
     if let Err(e) = machine.load_stdlib() {
         let _ = output::take();
-        return RunResult {
-            output: String::new(),
-            error: Some(e.to_string()),
-        };
+        return RunResult::from_error(e.to_string());
     }
 
     match machine.run() {
