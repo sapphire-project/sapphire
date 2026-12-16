@@ -16,6 +16,11 @@ pub enum VmError {
     /// `next val` inside a block — skips to the next `yield`.
     #[allow(dead_code)]
     Next(VmValue),
+
+    Overflow {
+        message: String,
+        line: u32,
+    },
     /// `return val` inside a block called by a native method — propagates to
     /// the dispatch site so it can perform a non-local return from the
     /// enclosing Sapphire frame.
@@ -37,6 +42,9 @@ impl fmt::Display for VmError {
             VmError::Raised(v) => write!(f, "uncaught raise: {}", v),
             VmError::Break(v) => write!(f, "break outside block: {}", v),
             VmError::Next(v) => write!(f, "next outside block: {}", v),
+            VmError::Overflow { message, line } => {
+                write!(f, "[line {}] overflow error: {}", line, message)
+            }
             VmError::Return(v) => write!(f, "return outside method: {:?}", v),
         }
     }

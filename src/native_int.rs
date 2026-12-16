@@ -16,7 +16,10 @@ pub fn int_pow(
 ) -> Result<VmValue, VmError> {
     let n = int_n(recv);
     let e = match args[0] {
-        VmValue::Int(e) if e >= 0 => e as u32,
+        VmValue::Int(e) if e >= 0 => u32::try_from(e).map_err(|_| VmError::Overflow {
+            message: format!("Exponent {} is too large for Int.pow", e),
+            line,
+        })?,
         _ => {
             return Err(VmError::TypeError {
                 message: "Int.pow expects a non-negative integer exponent".to_string(),
@@ -24,7 +27,14 @@ pub fn int_pow(
             });
         }
     };
-    Ok(VmValue::Int(n.pow(e)))
+
+    match n.checked_pow(e) {
+        Some(result) => Ok(VmValue::Int(result)),
+        None => Err(VmError::Overflow {
+            message: format!("Integer overflow when calculating {}^{}", n, e),
+            line,
+        }),
+    }
 }
 
 pub fn int_to_f(
