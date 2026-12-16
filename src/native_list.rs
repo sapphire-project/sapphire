@@ -11,14 +11,14 @@ fn list_r(recv: &VmValue) -> GcRef {
     }
 }
 
-fn flatten_value(heap: &GcHeap<HeapObject>, v: &VmValue) -> Vec<VmValue> {
+fn flatten_value(heap: &GcHeap<HeapObject>, v: &VmValue, output: &mut Vec<VmValue>) {
     match v {
-        VmValue::List(inner) => heap
-            .get_list(*inner)
-            .iter()
-            .flat_map(|el| flatten_value(heap, el))
-            .collect(),
-        other => vec![other.clone()],
+        VmValue::List(inner) => {
+            for el in heap.get_list(*inner).iter() {
+                flatten_value(heap, el, output);
+            }
+        }
+        other => output.push(other.clone()),
     }
 }
 
@@ -104,11 +104,12 @@ pub fn list_flatten(
     _line: u32,
 ) -> Result<VmValue, VmError> {
     let r = list_r(recv);
-    let v: Vec<VmValue> = heap
-        .get_list(r)
-        .iter()
-        .flat_map(|el| flatten_value(heap, el))
-        .collect();
+    let mut v = Vec::new();
+
+    for el in heap.get_list(r) {
+        flatten_value(heap, el, &mut v);
+    }
+
     Ok(VmValue::List(heap.alloc(HeapObject::List(v))))
 }
 
